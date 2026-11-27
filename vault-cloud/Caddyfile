@@ -1,0 +1,11 @@
+{$SITE_ADDRESS} {
+    request_body {
+        max_size 2MB
+    }
+
+    header Cache-Control "no-store"
+
+    reverse_proxy api:8000 {
+        header_up X-Client-IP {remote_host}
+    }
+}
