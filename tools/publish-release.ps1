@@ -45,8 +45,10 @@ if (-not (Test-Path -LiteralPath $AssetsDir)) {
 $assets = Get-ChildItem -LiteralPath $AssetsDir -File | Sort-Object Name
 if ($assets.Count -eq 0) { throw "В папке нет файлов: $AssetsDir" }
 
+# ReadAllText, а не Get-Content -Raw: последний в PS 5.1 отдаёт объект,
+# и ConvertTo-Json раздувает заметки в сотни килобайт.
 $body = if (Test-Path -LiteralPath $NotesFile) {
-    Get-Content -LiteralPath $NotesFile -Raw -Encoding UTF8
+    [string][IO.File]::ReadAllText($NotesFile, [Text.Encoding]::UTF8)
 } else {
     "Сейф Облако $Version"
 }
