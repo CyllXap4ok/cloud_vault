@@ -4,9 +4,20 @@
 Flutter-клиент для Windows и Android, сервер на FastAPI + PostgreSQL в Docker.
 
 **Сервер не может прочитать ваши файлы.** Всё шифруется на устройстве
-(XChaCha20-Poly1305), ключ хранилища никогда не покидает устройство, на сервере
-лежит только конверт ключа, который он не может открыть. Имена файлов, дерево
-папок и миниатюры тоже зашифрованы.
+(XChaCha20-Poly1305), ключ хранилища никогда не покидает устройство, а на
+сервере лежит только конверт ключа, который он не может открыть. Имена файлов,
+дерево папок и миниатюры тоже зашифрованы.
+
+## Документация и ссылки
+
+| Что | Где |
+|-----|-----|
+| **Инструкция по установке** (Docker, первый запуск, телефон, ошибки) | [ИНСТРУКЦИЯ ПО УСТАНОВКЕ.md](ИНСТРУКЦИЯ%20ПО%20УСТАНОВКЕ.md) |
+| Готовые сборки сервера и приложений | [Releases](https://github.com/CyllXap4ok/cloud_vault/releases) |
+| История изменений | [CHANGELOG.md](CHANGELOG.md) |
+| Как выпускается релиз | [docs/RELEASING.md](docs/RELEASING.md) |
+| Tailscale — доступ из любой сети | [скачать](https://tailscale.com/download) · [аккаунт](https://login.tailscale.com) · [включить HTTPS](https://login.tailscale.com/admin/dns) · [`tailscale serve`](https://tailscale.com/docs/features/tailscale-serve) |
+| Tailscale для Android (APK) | [github.com/tailscale/tailscale-android/releases](https://github.com/tailscale/tailscale-android/releases) |
 
 ## Возможности
 
@@ -20,37 +31,12 @@ Flutter-клиент для Windows и Android, сервер на FastAPI + Post
 * Скачивание файлов, папок (zip со структурой) и нескольких элементов сразу:
   галочки на карточках, «Выбрать все», один архив на выходе.
 * Массовое удаление выбранного с одним подтверждением.
-* Работа из любой сети через Tailscale — без проброса портов и «белого» IP.
+* Работа из любой сети через [Tailscale](https://tailscale.com/download) — без
+  проброса портов и «белого» IP; поддерживается любой HTTPS-адрес.
+* Смена адреса сервера в приложении — без пересборки клиента.
 * Смена пароля хранилища с перевыпуском ключа восстановления.
 
-## Установка
-
-Готовые сборки — в разделе [Releases](../../releases):
-
-| Файл | Что это |
-|------|---------|
-| `PVault-<версия>-Server.zip` | переносимый сервер: образы Docker, настройки, скрипты, инструкция |
-| `PVault-<версия>-Windows-x64.zip` | приложение для Windows (распаковать целиком и запустить `PVault.exe`) |
-| `PVault-<версия>-android.apk` | приложение для Android |
-| `SHA256SUMS.txt` | контрольные суммы файлов |
-
-Пошаговая инструкция «для новичка»: [vault-cloud/КАК-НАСТРОИТЬ.txt](vault-cloud/КАК-НАСТРОИТЬ.txt) —
-Docker, первый запуск, регистрация, Tailscale, типовые ошибки.
-
-Коротко:
-
-1. Установить [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-   и дождаться «Engine running».
-2. Распаковать `PVault-…-Server.zip`, в `.env` поставить `BIND_IP=127.0.0.1`
-   и свой `POSTGRES_PASSWORD`, запустить `start-server.cmd`.
-3. Запустить клиент и создать аккаунт. **Сохранить ключ восстановления** —
-   без него и пароля данные не восстановит никто.
-4. После регистрации поставить `ALLOW_SIGNUP=0` и перезапустить сервер.
-5. Для телефона и доступа вне дома — Tailscale: `tailscale serve --bg 8080`,
-   адрес `https://имя-пк.xxxx.ts.net` вводится в приложении
-   («Адрес сервера» на экране входа).
-
-## Как это работает
+## Безопасность
 
 | Поле конверта | Что это | Кто может открыть |
 |---------------|---------|-------------------|
@@ -61,18 +47,14 @@ Docker, первый запуск, регистрация, Tailscale, типов
 
 Следствия, которые важно понимать заранее: пароль по почте не сбрасывается,
 ключей шифрования на сервере нет, при потере пароля и ключа данные не
-восстанавливаются. Подробнее — в [README сервера](vault-cloud/README.md).
-
-## Доступ из любой сети
-
-Сервер остаётся закрытым (`BIND_IP=127.0.0.1`), а телефон и компьютер
-соединяются приватной сетью Tailscale. Дополнительно поддерживаются любые
-HTTPS-адреса (Cloudflare Tunnel, свой домен) — адрес сервера вводится в
-приложении и хранится в защищённом хранилище устройства.
+восстанавливаются. Практические шаги по защите установки — в
+[инструкции](ИНСТРУКЦИЯ%20ПО%20УСТАНОВКЕ.md).
 
 ## Сборка из исходников
 
-**Сервер** (нужны Docker и Docker Compose):
+### Сервер
+
+Нужны Docker и Docker Compose.
 
 ```bash
 cd vault-cloud
@@ -81,32 +63,61 @@ docker compose up -d --build
 ```
 
 Проверка: `http://127.0.0.1:8080/health` → `{"ok": true}`.
+Схема БД обновляется автоматически при старте API (`server/schema.sql`
+идемпотентный). Описание переменных `.env` — в
+[инструкции по установке](ИНСТРУКЦИЯ%20ПО%20УСТАНОВКЕ.md#13-настройки-сервера).
 
-**Клиент** (Flutter 3.50+, Visual Studio для Windows, Android SDK для APK):
+### Клиент
+
+Нужны Flutter 3.50+, Visual Studio (для Windows) и Android SDK (для APK).
 
 ```bash
 cd vault-cloud/vault_client
+flutter pub get
 flutter build windows --release --dart-define=VAULT_SERVER=http://127.0.0.1:8080
 flutter build apk     --release --dart-define=VAULT_SERVER=http://<IP>:8080
 ```
 
-Адрес из `--dart-define` — значение по умолчанию; в приложении его можно
-сменить на экране «Адрес сервера».
+`--dart-define=VAULT_SERVER` задаёт адрес сервера по умолчанию; его можно сменить
+в самом приложении («Адрес сервера» на экране входа). Для сборки под Android
+нужны POSIX-утилиты (`make`, `cmp`, `diff` из MSYS2 или Git Bash) — libsodium
+собирается из исходников.
 
-Подробности: [сборка и переменные сервера](vault-cloud/README.md),
-[тесты](vault-cloud/README.md#тесты), [как делать релиз](docs/RELEASING.md).
+Для доступа с телефона из любой сети используется
+[Tailscale](https://tailscale.com/download): `tailscale serve --bg 8080` выдаёт
+адрес `https://имя-пк.xxxx.ts.net`, который и вводится в приложении
+([подробнее](https://tailscale.com/docs/features/tailscale-serve)).
+
+### Тесты
+
+```bash
+cd vault-cloud/vault_client
+flutter analyze
+flutter test
+```
+
+* `test/envelope_test.dart` — конверт ключа: пароль, ключ восстановления, метки.
+* `test/vault_grid_test.dart` — сетка, режим выбора, массовое удаление.
+* `test/export_test.dart` — zip и порядок удаления: вложенность, дубли имён.
+* `test/server_test.dart`, `test/server_view_test.dart` — адрес сервера и его экран.
+* `test/live_server_test.dart` — сквозной прогон против запущенного сервера
+  (без сервера пропускается).
+
+Релизные артефакты собирает `tools/make-release.ps1`, публикует
+`tools/publish-release.ps1` — см. [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Структура репозитория
 
 ```
 vault-cloud/
-  server/            FastAPI + PostgreSQL (Docker)
-  vault_client/      Flutter-клиент (Windows, Android)
-  scripts/           запуск сервера, автозапуск, сборка переносимого набора
-  compose.yaml       db + api + caddy
-  КАК-НАСТРОИТЬ.txt  инструкция для конечного пользователя
-tools/               сборка релизных артефактов
-docs/                документация по процессу
+  server/                 FastAPI + PostgreSQL (Docker)
+  vault_client/           Flutter-клиент (Windows, Android)
+  scripts/                запуск сервера, автозапуск, переносимый набор
+  compose.yaml            db + api + caddy
+  .env.example            пример настроек сервера
+tools/                    сборка и публикация релиза
+docs/                     процесс релиза и заметки к выпускам
+ИНСТРУКЦИЯ ПО УСТАНОВКЕ.md  руководство для конечного пользователя
 ```
 
 ## Ограничения

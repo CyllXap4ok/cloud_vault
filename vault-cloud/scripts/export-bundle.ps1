@@ -79,7 +79,7 @@ Copy-Item -LiteralPath (Join-Path $root 'Caddyfile') -Destination $OutputDirecto
 Copy-Item -LiteralPath (Join-Path $root 'server') -Destination $OutputDirectory -Recurse
 
 # Пошаговая инструкция для тех, кому передают набор.
-$guide = Join-Path $root 'КАК-НАСТРОИТЬ.txt'
+$guide = Join-Path (Split-Path -Parent $root) 'ИНСТРУКЦИЯ ПО УСТАНОВКЕ.md'
 if (Test-Path -LiteralPath $guide) {
     Copy-Item -LiteralPath $guide -Destination $OutputDirectory
 }
@@ -140,7 +140,14 @@ $readme = @'
 Сейф Облако — переносимый сервер
 ===============================
 
-Подробная пошаговая инструкция — в файле КАК-НАСТРОИТЬ.txt рядом.
+Подробная пошаговая инструкция — в файле ИНСТРУКЦИЯ ПО УСТАНОВКЕ.md рядом.
+
+Доступ из любой сети — Tailscale (бесплатно):
+  скачать:      https://tailscale.com/download
+  аккаунт:      https://login.tailscale.com
+  включить HTTPS: https://login.tailscale.com/admin/dns
+  команда:      tailscale serve --bg 8080
+  документация: https://tailscale.com/docs/features/tailscale-serve
 
 Что нужно на новом компьютере:
   1. Docker Desktop для Windows (бесплатный): https://www.docker.com/products/docker-desktop/
