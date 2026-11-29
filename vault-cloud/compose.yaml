@@ -1,3 +1,8 @@
+# Имя проекта закреплено: от него зависят имена контейнеров и томов.
+# Поэтому папку с сервером можно переименовать или перенести на другой диск —
+# база (том vault-cloud_pgdata) останется той же.
+name: vault-cloud
+
 services:
   db:
     image: postgres:16
@@ -17,9 +22,26 @@ services:
 
   api:
     build: ./server
+    # Фиксированное имя образа: его же переносит на другой ПК
+    # scripts/export-bundle.ps1 (docker save / docker load).
+    image: vault-api:local
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-0}
+      # Внешний адрес, по которому браузер видит сервер (для OAuth).
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      # Для локальной отладки: код из письма возвращается в ответе API.
+      AUTH_ECHO_CODES: ${AUTH_ECHO_CODES:-0}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-1}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      YANDEX_CLIENT_ID: ${YANDEX_CLIENT_ID:-}
+      YANDEX_CLIENT_SECRET: ${YANDEX_CLIENT_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

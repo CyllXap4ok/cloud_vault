@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  client:
+    name: Клиент (analyze + тесты)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - name: Утилиты сборки libsodium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool m4 bison pkg-config
+
+      - name: Зависимости
+        working-directory: vault-cloud/vault_client
+        run: flutter pub get
+
+      - name: Анализатор
+        working-directory: vault-cloud/vault_client
+        run: flutter analyze
+
+      - name: Тесты
+        working-directory: vault-cloud/vault_client
+        run: flutter test --reporter expanded
+
+  server:
+    name: Сервер (синтаксис)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Проверка синтаксиса
+        run: python -m compileall -q vault-cloud/server
+
+      - name: Проверка compose
+        working-directory: vault-cloud
+        run: |
+          cp .env.example .env
+          docker compose config -q

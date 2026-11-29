@@ -1,0 +1,23 @@
+# Нормализация переводов строк
+* text=auto
+
+# Windows-специфичные файлы — с CRLF
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Скрипты для Linux-окружений — с LF
+*.sh  text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Бинарные файлы: не конвертировать и не показывать diff
+*.png binary
+*.ico binary
+*.jpg binary
+*.apk binary
+*.exe binary
+*.dll binary
+*.tar binary
+*.zip binary

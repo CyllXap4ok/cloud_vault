@@ -1,1 +1,40 @@
+# Секреты и локальные настройки
+vault-cloud/.env
 .env
+
+# Дампы базы данных
+vault-cloud/db-backup*.sql
+
+# Журналы скриптов запуска сервера
+vault-cloud/logs/
+logs/
+
+# Промежуточные сборки и локальные артефакты
+vault-cloud/dist/
+dist/
+build/
+.dart_tool/
+
+# Готовые бинарники и образы — они живут в GitHub Releases, а не в git
+*.apk
+*.exe
+*.dll
+*.tar
+*.zip
+*.msi
+*.aab
+
+# Локальные копии релизов, собранные для выгрузки
+PVault Releases/
+release/
+
+# Настройки редакторов
+.idea/
+.vscode/
+*.iml
+*.user
+
+# Мусор ОС
+Thumbs.db
+desktop.ini
+.DS_Store
